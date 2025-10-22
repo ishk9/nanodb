@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  nanodb:
+    build: .
+    container_name: nanodb-server
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - NANODB_HOST=0.0.0.0
+      - NANODB_PORT=3306
+      - NANODB_DATA_DIR=/app/data
+      - NANODB_LOG_LEVEL=info
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "3306"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add a client for testing
+  nanodb-client:
+    build: .
+    container_name: nanodb-client
+    command: ["/app/nanodb", "-help"]
+    depends_on:
+      - nanodb
+    profiles:
+      - testing
